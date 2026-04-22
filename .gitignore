@@ -1,0 +1,14 @@
+.venv/
+.claude/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+reports/figures/*.png
+!reports/figures/.gitkeep
+.env
+.DS_Store
+.cache/
