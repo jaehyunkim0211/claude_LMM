@@ -92,6 +92,11 @@ LMM/
   여유가 있는 곳으로 옮기세요. `export HF_HOME=/path/to/large/disk/.hf`.
 - **`CUDA out of memory`** — 노트북 상단의 `BATCH_SIZE`를 줄이세요. LoRA
   fine-tune 기본 128 → 64로.
+- **WSL2에서 `RuntimeError: CUDA error: out of memory` (pin_memory thread)** —
+  WSL2에서는 DataLoader의 `pin_memory=True` + `num_workers>0` 조합이 가용 GPU
+  메모리가 충분해도 종종 실패합니다. 노트북 03의 DataLoader는 이미
+  `num_workers=0, pin_memory=False`로 두고 있으니, 새 DataLoader를 추가할 때도
+  WSL이라면 같은 설정을 권장합니다. RTX-class에서는 속도 차이 미미.
 - **토큰 경고: `The tokenizer is a slow tokenizer...`** — 무시해도 됩니다.
 - **LoRA 타깃이 잡히지 않는다는 에러** — `transformers`/`peft` 버전을 확인하세요.
   `requirements.txt`에 명시한 최소 버전 이상이어야 합니다.
