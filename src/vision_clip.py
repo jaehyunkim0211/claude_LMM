@@ -73,6 +73,7 @@ def encode_images(
         inputs = processor(images=list(images), return_tensors="pt")
         pixel_values = inputs["pixel_values"].to(target_device)
     feats = model.get_image_features(pixel_values=pixel_values)
+    feats = _unwrap(feats)
     return F.normalize(feats, dim=-1)
 
 
@@ -99,4 +100,18 @@ def encode_texts(
     input_ids = inputs["input_ids"].to(target_device)
     attention_mask = inputs["attention_mask"].to(target_device)
     feats = model.get_text_features(input_ids=input_ids, attention_mask=attention_mask)
+    feats = _unwrap(feats)
     return F.normalize(feats, dim=-1)
+
+
+def _unwrap(out):
+    """transformers 5.x는 `BaseModelOutputWithPooling`을 돌려주므로 텐서로 환원.
+
+    - 4.x: 텐서 그대로 반환 → 통과.
+    - 5.x: `.pooler_output`이 이미 projection까지 적용된 임베딩(`(N, D)`).
+    """
+    if isinstance(out, torch.Tensor):
+        return out
+    if hasattr(out, "pooler_output") and out.pooler_output is not None:
+        return out.pooler_output
+    raise TypeError(f"Unexpected CLIP output type: {type(out).__name__}")
